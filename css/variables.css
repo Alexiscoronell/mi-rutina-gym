@@ -1,0 +1,96 @@
+/* =========================================================
+   PALETA DE COLORES Y TOKENS DE DISEÑO
+   Modo Oscuro por defecto (estilo Hevy / Strong) + Modo Claro
+   ========================================================= */
+
+:root,
+[data-theme="dark"] {
+  /* Fondos */
+  --bg-app: #0f1115;
+  --bg-surface: #171a21;
+  --bg-surface-2: #1f242e;
+  --bg-elevated: #262c38;
+  --bg-overlay: rgba(5, 7, 11, 0.78);
+
+  /* Texto */
+  --text-primary: #f3f5f8;
+  --text-secondary: #a1aab8;
+  --text-muted: #707a8a;
+  --text-inverse: #0f1115;
+
+  /* Bordes */
+  --border-subtle: #252b36;
+  --border-strong: #363f4f;
+
+  /* Acentos */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+
+  /* Estados */
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+
+  /* Sombras */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.55);
+
+  /* Medidas y radios */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --header-height: 62px;
+  --nav-height: 68px;
+  --max-width: 680px;
+
+  /* Tipografía */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Transiciones */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="light"] {
+  /* Fondos */
+  --bg-app: #f3f5f9;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #eef2f7;
+  --bg-elevated: #e4eaf3;
+  --bg-overlay: rgba(15, 23, 42, 0.52);
+
+  /* Texto */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-inverse: #ffffff;
+
+  /* Bordes */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Acentos */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+
+  /* Estados */
+  --success: #16a34a;
+  --success-soft: rgba(22, 163, 74, 0.14);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.14);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+
+  /* Sombras */
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 22px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
+}
