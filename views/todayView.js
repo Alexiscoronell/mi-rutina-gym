@@ -4,11 +4,12 @@
 // - Reseteo automático diario al indexar por fecha YYYY-MM-DD
 // - Barra de progreso + Selector de energía 1-5
 // - Bloques de calentamiento y cierre
-// - Visor de GIF en movimiento con fallback visual
+// - Animación en movimiento integrada + GIF propio + Botones Google/YouTube
 // - Popup de registro (kg, series/reps, nota + timer rápido)
 // =========================================================
 
 import { DAY_META } from "../data/defaultRoutine.js";
+import { renderExerciseAnimation, getSearchLinks } from "../data/exerciseAnimator.js";
 import {
   getRoutine,
   getTodayDateKey,
@@ -49,9 +50,7 @@ export async function renderTodayView(container, ctx) {
   const isViewingRealToday = selectedDayId === realTodayId;
   const loggedExercises = todayLog?.exercises || {};
 
-  // =========================================================
   // 1) TIRA SELECTORA DE DÍAS (LUN - DOM)
-  // =========================================================
   const dayStripHtml = `
     <section class="day-strip" aria-label="Días de la semana">
       ${DAY_META.map((d) => {
@@ -76,9 +75,7 @@ export async function renderTodayView(container, ctx) {
     </section>
   `;
 
-  // =========================================================
   // 2) PANTALLA DE DOMINGO (DÍA DE DESCANSO)
-  // =========================================================
   if (!dayData) {
     const quickDaysHtml = [1, 2, 3, 4, 5, 6]
       .map((id) => {
@@ -116,9 +113,7 @@ export async function renderTodayView(container, ctx) {
     return;
   }
 
-  // =========================================================
   // 3) CÁLCULO DE PROGRESO DEL DÍA
-  // =========================================================
   const exercises = dayData.exercises || [];
   const totalExercises = exercises.length;
   const completedCount = exercises.filter((ex) => loggedExercises[ex.id]?.completed).length;
@@ -128,9 +123,7 @@ export async function renderTodayView(container, ctx) {
   const cooldownDone = Boolean(todayLog?.cooldownDone && todayLog?.dayId === selectedDayId);
   const currentEnergy = todayLog?.energy ?? null;
 
-  // =========================================================
   // 4) ENCABEZADO DEL DÍA + BARRA DE PROGRESO + ENERGÍA 1-5
-  // =========================================================
   const heroHtml = `
     <section class="card hero-card">
       <div class="hero-top">
@@ -176,9 +169,7 @@ export async function renderTodayView(container, ctx) {
     </section>
   `;
 
-  // =========================================================
   // 5) BLOQUE CALENTAMIENTO
-  // =========================================================
   const warmupHtml = dayData.warmup
     ? `
       <section class="block-card ${warmupDone ? "done" : ""}">
@@ -198,9 +189,7 @@ export async function renderTodayView(container, ctx) {
     `
     : "";
 
-  // =========================================================
   // 6) LISTA ORDENADA DE EJERCICIOS
-  // =========================================================
   const exercisesHtml =
     exercises.length === 0
       ? `
@@ -313,9 +302,7 @@ export async function renderTodayView(container, ctx) {
           })
           .join("");
 
-  // =========================================================
   // 7) BLOQUE CIERRE (CARDIO + ESTIRAMIENTOS)
-  // =========================================================
   const cooldownHtml = dayData.cooldown
     ? `
       <section class="block-card ${cooldownDone ? "done" : ""}" style="margin-top:14px;">
@@ -354,16 +341,13 @@ export async function renderTodayView(container, ctx) {
     ${cooldownHtml}
   `;
 
-  // =========================================================
   // EVENTOS DE LA VISTA
-  // =========================================================
   bindDayNavigation(container, ctx);
 
   container.querySelector("#btn-go-real-today")?.addEventListener("click", () => {
     ctx.setSelectedDay(realTodayId);
   });
 
-  // Energía 1-5
   container.querySelectorAll("[data-energy]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const val = Number(btn.dataset.energy);
@@ -372,7 +356,6 @@ export async function renderTodayView(container, ctx) {
     });
   });
 
-  // Calentamiento y Cierre
   container.querySelectorAll("[data-toggle-block]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const block = btn.dataset.toggleBlock;
@@ -388,14 +371,12 @@ export async function renderTodayView(container, ctx) {
     });
   });
 
-  // Botón cronómetro de descanso
   container.querySelectorAll("[data-start-rest]").forEach((btn) => {
     btn.addEventListener("click", () => {
       ctx.startRestTimer(Number(btn.dataset.startRest), btn.dataset.restName);
     });
   });
 
-  // Botón ver GIF en movimiento
   container.querySelectorAll("[data-view-gif]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const ex = exercises.find((e) => e.id === btn.dataset.viewGif);
@@ -403,7 +384,6 @@ export async function renderTodayView(container, ctx) {
     });
   });
 
-  // Checkbox / Editar registro -> abre Popup de carga de peso
   container.querySelectorAll("[data-log-exercise]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const ex = exercises.find((e) => e.id === btn.dataset.logExercise);
@@ -430,21 +410,18 @@ function bindDayNavigation(container, ctx) {
 }
 
 // =========================================================
-// MODAL 1: VISOR DE GIF EN MOVIMIENTO CON FALLBACK
+// MODAL 1: ANIMACIÓN EN MOVIMIENTO + GIF PROPIO + GOOGLE/YOUTUBE
 // =========================================================
 
 async function openGifModal(exercise, ctx) {
   const resolvedUrl = await resolveMediaUrl(exercise.gifUrl);
+  const { googleGifUrl, youtubeUrl } = getSearchLinks(exercise);
 
   ctx.openModal({
     title: exercise.name,
     contentHtml: `
       <div class="gif-viewer-box" id="gif-viewer-box">
-        ${
-          resolvedUrl
-            ? `<img src="${escapeHtml(resolvedUrl)}" alt="Demostración de ${escapeHtml(exercise.name)}" id="gif-preview-img" />`
-            : buildGifFallbackHtml(exercise)
-        }
+        ${renderExerciseAnimation(exercise)}
       </div>
 
       <div class="exercise-badges" style="margin-bottom:10px;">
@@ -455,43 +432,50 @@ async function openGifModal(exercise, ctx) {
 
       ${
         exercise.notes
-          ? `<p class="exercise-note" style="margin-bottom:14px;">💡 <strong>Técnica:</strong> ${escapeHtml(exercise.notes)}</p>`
+          ? `<p class="exercise-note" style="margin-bottom:12px;">💡 <strong>Técnica:</strong> ${escapeHtml(exercise.notes)}</p>`
           : ""
       }
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <a
+          href="${escapeHtml(googleGifUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-sm"
+          style="text-decoration:none;"
+        >
+          🖼️ GIFs en Google
+        </a>
+        <a
+          href="${escapeHtml(youtubeUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-sm"
+          style="text-decoration:none;"
+        >
+          ▶️ Video YouTube
+        </a>
+      </div>
 
       <button type="button" class="btn btn-primary btn-block" id="btn-close-gif">Entendido</button>
     `,
     onMount: (modalEl) => {
-      const img = modalEl.querySelector("#gif-preview-img");
       const box = modalEl.querySelector("#gif-viewer-box");
-      if (img) {
-        img.addEventListener("error", () => {
-          box.innerHTML = buildGifFallbackHtml(exercise);
-        });
-      }
       modalEl.querySelector("#btn-close-gif")?.addEventListener("click", () => ctx.closeModal());
+
+      // Si existe un GIF real cargado (archivo en assets/gifs/, URL o subido del celu),
+      // se carga en segundo plano y reemplaza la animación automáticamente sin errores visuales.
+      if (resolvedUrl) {
+        const testImg = new Image();
+        testImg.onload = () => {
+          if (box && document.body.contains(box)) {
+            box.innerHTML = `<img src="${escapeHtml(resolvedUrl)}" alt="Demostración de ${escapeHtml(exercise.name)}" />`;
+          }
+        };
+        testImg.src = resolvedUrl;
+      }
     }
   });
-}
-
-function buildGifFallbackHtml(exercise) {
-  const expectedPath =
-    exercise.gifUrl && !exercise.gifUrl.startsWith("idb://")
-      ? exercise.gifUrl
-      : "assets/gifs/tu-ejercicio.gif";
-
-  return `
-    <div class="gif-fallback">
-      <div class="gif-fallback-anim">🏋️‍♀️</div>
-      <p style="margin:0 0 6px; font-weight:700; color:var(--text-primary);">
-        GIF todavía no cargado
-      </p>
-      <p style="margin:0; font-size:0.8rem;">
-        Guardá el archivo en tu repo con este nombre o cargalo desde <strong>Rutinas → Editar</strong>:
-      </p>
-      <code>${escapeHtml(expectedPath)}</code>
-    </div>
-  `;
 }
 
 // =========================================================
