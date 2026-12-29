@@ -4,14 +4,19 @@
 // - Reseteo automático diario al indexar por fecha YYYY-MM-DD
 // - Barra de progreso + Selector de energía 1-5
 // - Bloques de calentamiento y cierre
-// - Animación en movimiento integrada + GIF propio + Botones Google/YouTube
+// - Visor de GIFs reales en movimiento + Buscador para cambiar variante
 // - Popup de registro (kg, series/reps, nota + timer rápido)
 // =========================================================
 
 import { DAY_META } from "../data/defaultRoutine.js";
-import { renderExerciseAnimation, getSearchLinks } from "../data/exerciseAnimator.js";
+import {
+  findBestGifForExercise,
+  searchCatalogGifs,
+  getSearchLinks
+} from "../data/exerciseAnimator.js";
 import {
   getRoutine,
+  saveRoutine,
   getTodayDateKey,
   getTodayDayId,
   getLogForDate,
@@ -380,7 +385,7 @@ export async function renderTodayView(container, ctx) {
   container.querySelectorAll("[data-view-gif]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const ex = exercises.find((e) => e.id === btn.dataset.viewGif);
-      if (ex) openGifModal(ex, ctx);
+      if (ex) openGifModal(ex, selectedDayId, ctx);
     });
   });
 
@@ -410,19 +415,30 @@ function bindDayNavigation(container, ctx) {
 }
 
 // =========================================================
-// MODAL 1: ANIMACIÓN EN MOVIMIENTO + GIF PROPIO + GOOGLE/YOUTUBE
+// MODAL 1: VISOR DE GIF REAL EN MOVIMIENTO + CAMBIAR VARIANTE
 // =========================================================
 
-async function openGifModal(exercise, ctx) {
-  const resolvedUrl = await resolveMediaUrl(exercise.gifUrl);
+async function openGifModal(exercise, dayId, ctx) {
   const { googleGifUrl, youtubeUrl } = getSearchLinks(exercise);
+
+  // Si el usuario ya guardó una URL externa (https://...) o un GIF subido del celu (idb://...)
+  const hasCustomGif =
+    Boolean(exercise.gifUrl) &&
+    (exercise.gifUrl.startsWith("http://") ||
+      exercise.gifUrl.startsWith("https://") ||
+      exercise.gifUrl.startsWith("idb://"));
 
   ctx.openModal({
     title: exercise.name,
     contentHtml: `
-      <div class="gif-viewer-box" id="gif-viewer-box">
-        ${renderExerciseAnimation(exercise)}
+      <div class="gif-viewer-box" id="gif-viewer-box" style="min-height:240px;">
+        <div class="loading-screen" style="padding:28px 12px;">
+          <div class="spinner"></div>
+          <p style="margin:0; font-size:0.84rem;">Cargando animación real...</p>
+        </div>
       </div>
+
+      <div id="gif-catalog-caption" style="font-size:0.76rem; color:var(--text-muted); margin:-6px 0 10px; text-align:center;"></div>
 
       <div class="exercise-badges" style="margin-bottom:10px;">
         <span class="badge accent">📋 ${escapeHtml(exercise.setsReps)}</span>
@@ -436,7 +452,26 @@ async function openGifModal(exercise, ctx) {
           : ""
       }
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+      <!-- Buscador desplegable para elegir otro GIF real del catálogo -->
+      <div id="gif-picker-panel" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:var(--radius-md); background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+        <label class="form-label" for="gif-picker-input">Buscar otro GIF en el catálogo (1.300+ ejercicios)</label>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input
+            type="text"
+            id="gif-picker-input"
+            class="form-input"
+            placeholder="Ej: squat, press, curl, glute..."
+            style="padding:8px 10px; font-size:0.88rem;"
+          />
+          <button type="button" class="btn btn-primary btn-sm" id="btn-run-gif-search">Buscar</button>
+        </div>
+        <div id="gif-picker-results" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:240px; overflow-y:auto;"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-gif-picker">
+          🔄 Cambiar GIF
+        </button>
         <a
           href="${escapeHtml(googleGifUrl)}"
           target="_blank"
@@ -444,7 +479,7 @@ async function openGifModal(exercise, ctx) {
           class="btn btn-secondary btn-sm"
           style="text-decoration:none;"
         >
-          🖼️ GIFs en Google
+          🖼️ Google
         </a>
         <a
           href="${escapeHtml(youtubeUrl)}"
@@ -453,27 +488,129 @@ async function openGifModal(exercise, ctx) {
           class="btn btn-secondary btn-sm"
           style="text-decoration:none;"
         >
-          ▶️ Video YouTube
+          ▶️ YouTube
         </a>
       </div>
 
       <button type="button" class="btn btn-primary btn-block" id="btn-close-gif">Entendido</button>
     `,
-    onMount: (modalEl) => {
+    onMount: async (modalEl) => {
       const box = modalEl.querySelector("#gif-viewer-box");
+      const caption = modalEl.querySelector("#gif-catalog-caption");
+      const pickerPanel = modalEl.querySelector("#gif-picker-panel");
+      const pickerInput = modalEl.querySelector("#gif-picker-input");
+      const pickerResults = modalEl.querySelector("#gif-picker-results");
+
       modalEl.querySelector("#btn-close-gif")?.addEventListener("click", () => ctx.closeModal());
 
-      // Si existe un GIF real cargado (archivo en assets/gifs/, URL o subido del celu),
-      // se carga en segundo plano y reemplaza la animación automáticamente sin errores visuales.
-      if (resolvedUrl) {
-        const testImg = new Image();
-        testImg.onload = () => {
-          if (box && document.body.contains(box)) {
-            box.innerHTML = `<img src="${escapeHtml(resolvedUrl)}" alt="Demostración de ${escapeHtml(exercise.name)}" />`;
-          }
-        };
-        testImg.src = resolvedUrl;
+      function renderGifInBox(url, label = "") {
+        if (!box || !document.body.contains(box)) return;
+        box.style.background = "#ffffff";
+        box.innerHTML = `<img src="${escapeHtml(url)}" alt="Demostración de ${escapeHtml(exercise.name)}" style="max-height:300px; object-fit:contain;" />`;
+        if (caption) {
+          caption.textContent = label ? `Mostrando: ${label}` : "";
+        }
+        const img = box.querySelector("img");
+        img?.addEventListener("error", () => {
+          box.style.background = "";
+          box.innerHTML = `
+            <div class="gif-fallback">
+              <p style="margin:0 0 6px; font-weight:700;">No se pudo cargar este GIF</p>
+              <p style="margin:0; font-size:0.8rem;">Probá tocar <strong>🔄 Cambiar GIF</strong> o <strong>▶️ YouTube</strong> abajo.</p>
+            </div>
+          `;
+        });
       }
+
+      // 1) Cargar GIF inicial (personalizado o automático del catálogo)
+      if (hasCustomGif) {
+        const resolved = await resolveMediaUrl(exercise.gifUrl);
+        if (resolved) {
+          renderGifInBox(resolved, "GIF guardado en tu rutina");
+        }
+      } else {
+        const match = await findBestGifForExercise(exercise);
+        if (match?.gifUrl) {
+          renderGifInBox(match.gifUrl, match.name);
+        } else if (box && document.body.contains(box)) {
+          box.innerHTML = `
+            <div class="gif-fallback">
+              <p style="margin:0 0 6px; font-weight:700;">Sin conexión o sin coincidencia exacta</p>
+              <p style="margin:0; font-size:0.8rem;">Usá <strong>🔄 Cambiar GIF</strong> para buscarlo por nombre en inglés o español, o tocá <strong>▶️ YouTube</strong>.</p>
+            </div>
+          `;
+        }
+      }
+
+      // 2) Buscador interactivo para elegir otro GIF y guardarlo
+      async function runSearch(term) {
+        pickerResults.innerHTML = `<p style="grid-column:1/-1; text-align:center; font-size:0.8rem; color:var(--text-muted);">Buscando...</p>`;
+        const matches = await searchCatalogGifs(term, 16);
+
+        if (!matches.length) {
+          pickerResults.innerHTML = `<p style="grid-column:1/-1; text-align:center; font-size:0.8rem; color:var(--text-muted);">Sin resultados. Probá en inglés (ej: squat, press, row, curl, lunge, plank).</p>`;
+          return;
+        }
+
+        pickerResults.innerHTML = matches
+          .map(
+            (m, i) => `
+              <button
+                type="button"
+                data-pick-gif="${i}"
+                style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px; padding:6px; text-align:center; display:flex; flex-direction:column; gap:4px;"
+              >
+                <div style="background:#ffffff; border-radius:6px; height:96px; display:grid; place-items:center; overflow:hidden;">
+                  <img src="${escapeHtml(m.gifUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" style="max-height:94px; object-fit:contain;" />
+                </div>
+                <span style="font-size:0.72rem; font-weight:600; color:var(--text-primary); line-height:1.2;">${escapeHtml(m.name)}</span>
+              </button>
+            `
+          )
+          .join("");
+
+        pickerResults.querySelectorAll("[data-pick-gif]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const chosen = matches[Number(btn.dataset.pickGif)];
+            if (!chosen) return;
+
+            // Guarda el GIF elegido directamente en la rutina (y sincroniza con Firebase)
+            const freshRoutine = getRoutine();
+            const targetList = freshRoutine.days[dayId]?.exercises || [];
+            const idx = targetList.findIndex((e) => e.id === exercise.id);
+            if (idx !== -1) {
+              targetList[idx].gifUrl = chosen.gifUrl;
+              await saveRoutine(freshRoutine);
+            }
+
+            renderGifInBox(chosen.gifUrl, `${chosen.name} (guardado)`);
+            pickerPanel.classList.add("hidden");
+            ctx.showToast("¡Nuevo GIF guardado para este ejercicio!", "success");
+          });
+        });
+      }
+
+      modalEl.querySelector("#btn-toggle-gif-picker")?.addEventListener("click", () => {
+        pickerPanel.classList.toggle("hidden");
+        if (!pickerPanel.classList.contains("hidden")) {
+          if (!pickerInput.value) {
+            pickerInput.value = exercise.muscle?.split("/")[0]?.trim() || exercise.name.split(" ")[0] || "";
+          }
+          pickerInput.focus();
+          runSearch(pickerInput.value);
+        }
+      });
+
+      modalEl.querySelector("#btn-run-gif-search")?.addEventListener("click", () => {
+        runSearch(pickerInput.value);
+      });
+
+      pickerInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runSearch(pickerInput.value);
+        }
+      });
     }
   });
 }
