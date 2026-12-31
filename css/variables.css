@@ -1,148 +1,154 @@
 /* =========================================================
-   GYMTRACK • DESIGN SYSTEM (MODO OSCURO + MODO CLARO)
+   GYMTRACK • SYSTEM DESIGN - ESTILO CINEMÁTICO GLASSMOPHISM
    - Cuadrícula estricta de 8 puntos (8pt Grid)
    - Escala tipográfica estricta de 4 tamaños
-   - Vidrio en capas (Glassmorphism) + Luz ambiental
+   - Vidrio Ultra Translúcido en Capas (Glassmorphism)
+   - Luz ambiental cálida (Ámbar + Oro + Azul Neón)
    ========================================================= */
 
 :root,
 [data-theme="dark"] {
-  /* === 1. COLORES BASE Y ATMÓSFERA === */
-  --bg-app: #07090e;
-  --bg-surface: rgba(20, 25, 36, 0.72);
-  --bg-surface-2: rgba(30, 37, 52, 0.62);
-  --bg-elevated: rgba(36, 44, 64, 0.82);
-  --bg-overlay: rgba(4, 6, 11, 0.72);
+  /* === 1. CAPAS DE FONDO E IMAGEN === */
+  --bg-app: #06080d;
+  --bg-scrim: linear-gradient(
+    180deg,
+    rgba(6, 8, 13, 0.55) 0%,
+    rgba(6, 8, 13, 0.42) 20%,
+    rgba(6, 8, 13, 0.65) 60%,
+    rgba(6, 8, 13, 0.88) 100%
+  );
+  --bg-atmosphere: radial-gradient(circle at 50% -10%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
+                    radial-gradient(circle at 10% 30%, rgba(59, 130, 246, 0.14) 0%, transparent 50%);
 
-  /* Capas de atmósfera inmersiva (sin imágenes externas) */
-  --bg-atmosphere:
-    radial-gradient(90% 45% at 12% -5%, rgba(59, 130, 246, 0.26) 0%, transparent 60%),
-    radial-gradient(75% 40% at 92% 4%, rgba(16, 185, 129, 0.16) 0%, transparent 55%),
-    radial-gradient(80% 50% at 50% 105%, rgba(99, 102, 241, 0.14) 0%, transparent 60%);
-
-  /* === 2. VIDRIO EN CAPAS (GLASSMORPHISM) === */
-  --glass-bg: rgba(19, 24, 36, 0.66);
-  --glass-bg-strong: rgba(15, 19, 30, 0.82);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.045);
+  /* === 2. VIDRIO TRANSLÚCIDO EN CAPAS (GLASSMORPHISM AL 30%-45%) === */
+  --glass-bg: rgba(12, 17, 28, 0.35);
+  --glass-bg-hover: rgba(20, 28, 44, 0.48);
+  --glass-bg-strong: rgba(10, 14, 23, 0.55);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.04);
   --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-border-strong: rgba(255, 255, 255, 0.2);
-  --glass-highlight: rgba(255, 255, 255, 0.14);
-  --blur-glass: blur(20px) saturate(160%);
-  --blur-heavy: blur(28px) saturate(180%);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+  --blur-glass: blur(22px) saturate(190%);
+  --blur-heavy: blur(32px) saturate(210%);
 
-  /* === 3. TEXTO === */
-  --text-primary: #f5f7fb;
-  --text-secondary: #a8b3c7;
-  --text-muted: #76839a;
-  --text-inverse: #07090e;
+  /* === 3. TIPOGRAFÍA Y ESCALA DE 4 TAMAÑOS === */
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.76);
+  --text-muted: rgba(255, 255, 255, 0.52);
+  --text-inverse: #06080d;
 
-  /* === 4. BORDES (COMPATIBLE CON CHART.JS) === */
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-hero: 1.625rem;     /* 26px: Titulares destacados, % en grande */
+  --text-title: 1.0625rem;   /* 17px: Nombre ejercicio, modales */
+  --text-body: 0.9375rem;    /* 15px: Texto general, notas, botones */
+  --text-caption: 0.75rem;   /* 12px: Badges, dock, etiquetas */
 
-  /* === 5. ACENTOS Y LUZ AMBIENTAL (HEX EN --accent PARA CHART.JS) === */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* === 4. LUZ AMBIENTAL Y ACENTOS === */
   --accent: #3b82f6;
   --accent-hover: #2563eb;
   --accent-cyan: #38bdf8;
-  --accent-soft: rgba(59, 130, 246, 0.18);
-  --accent-glow: rgba(59, 130, 246, 0.48);
+  --accent-soft: rgba(59, 130, 246, 0.22);
+  --accent-glow: rgba(59, 130, 246, 0.55);
+
+  --warm-amber: #f59e0b;
+  --warm-gold: #fbbf24;
+  --warm-glow: rgba(245, 158, 11, 0.48);
 
   --success: #22c55e;
-  --success-soft: rgba(34, 197, 94, 0.16);
-  --success-glow: rgba(34, 197, 94, 0.42);
+  --success-soft: rgba(34, 197, 94, 0.18);
+  --success-glow: rgba(34, 197, 94, 0.5);
 
   --warning: #f59e0b;
   --warning-soft: rgba(245, 158, 11, 0.16);
   --warning-glow: rgba(245, 158, 11, 0.36);
 
   --danger: #f43f5e;
-  --danger-soft: rgba(244, 63, 94, 0.16);
+  --danger-soft: rgba(244, 63, 94, 0.18);
 
-  /* === 6. SOMBRAS EN CAPAS === */
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.44);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.62);
+  /* === 5. BORDES Y SOMBRAS === */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.65);
 
-  /* === 7. CUADRÍCULA DE 8 PUNTOS (8pt GRID) === */
-  --space-1: 4px;   /* solo micro-ajustes */
+  /* === 6. CUADRÍCULA DE 8 PUNTOS (8pt GRID) === */
+  --space-1: 4px;   /* micro-ajustes */
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 32px;
 
-  /* === 8. RADIOS (MÚLTIPLOS DE 8px) === */
+  /* === 7. RADIOS MÚLTIPLOS DE 8px === */
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-full: 999px;
 
-  /* === 9. LAYOUT === */
   --header-height: 64px;
-  --dock-height: 64px;
+  --dock-height: 68px;
   --max-width: 680px;
 
-  /* === 10. ESCALA TIPOGRÁFICA ESTRICTA DE 4 TAMAÑOS === */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  --text-hero: 1.5rem;      /* 24px: Título del día, KPIs, Reloj descanso */
-  --text-title: 1.0625rem;  /* 17px: Nombre ejercicio, Modales, Secciones */
-  --text-body: 0.9375rem;   /* 15px: Texto general, Inputs, Botones, Notas */
-  --text-caption: 0.75rem;  /* 12px: Badges, Metadatos, Dock, Etiquetas */
-
-  /* === 11. CURVAS DE ANIMACIÓN === */
+  /* === 8. CURVAS DE ANIMACIÓN NATURALES === */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* =========================================================
-   MODO CLARO (ESTÉTICA CRISTAL iOS)
+   MODO CLARO (CRISTAL TRANSLÚCIDO SOBRE FONDO REBAJADO)
    ========================================================= */
 [data-theme="light"] {
-  --bg-app: #eef2f8;
-  --bg-surface: rgba(255, 255, 255, 0.78);
-  --bg-surface-2: rgba(241, 245, 252, 0.8);
-  --bg-elevated: rgba(255, 255, 255, 0.92);
-  --bg-overlay: rgba(15, 23, 42, 0.42);
+  --bg-app: #e2e8f0;
+  --bg-scrim: linear-gradient(
+    180deg,
+    rgba(226, 232, 240, 0.65) 0%,
+    rgba(226, 232, 240, 0.55) 20%,
+    rgba(226, 232, 240, 0.75) 60%,
+    rgba(226, 232, 240, 0.92) 100%
+  );
+  --bg-atmosphere: radial-gradient(circle at 50% -10%, rgba(245, 158, 11, 0.08) 0%, transparent 60%),
+                    radial-gradient(circle at 10% 30%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
 
-  --bg-atmosphere:
-    radial-gradient(90% 45% at 10% -5%, rgba(37, 99, 235, 0.16) 0%, transparent 60%),
-    radial-gradient(75% 40% at 92% 4%, rgba(16, 185, 129, 0.12) 0%, transparent 55%),
-    radial-gradient(80% 50% at 50% 105%, rgba(99, 102, 241, 0.1) 0%, transparent 60%);
-
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --glass-bg-subtle: rgba(15, 23, 42, 0.045);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-hover: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-subtle: rgba(15, 23, 42, 0.035);
   --glass-border: rgba(15, 23, 42, 0.09);
-  --glass-border-strong: rgba(15, 23, 42, 0.16);
-  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-border-strong: rgba(15, 23, 42, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
 
   --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-secondary: #334155;
   --text-muted: #64748b;
   --text-inverse: #ffffff;
 
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-subtle: rgba(15, 23, 42, 0.07);
+  --border-strong: rgba(15, 23, 42, 0.14);
 
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-cyan: #0284c7;
   --accent-soft: rgba(37, 99, 235, 0.12);
-  --accent-glow: rgba(37, 99, 235, 0.34);
+  --accent-glow: rgba(37, 99, 235, 0.28);
+
+  --warm-amber: #d97706;
+  --warm-gold: #b45309;
+  --warm-glow: rgba(217, 119, 6, 0.25);
 
   --success: #16a34a;
-  --success-soft: rgba(22, 163, 74, 0.13);
-  --success-glow: rgba(22, 163, 74, 0.3);
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --success-glow: rgba(22, 163, 74, 0.25);
 
   --warning: #d97706;
-  --warning-soft: rgba(217, 119, 6, 0.13);
-  --warning-glow: rgba(217, 119, 6, 0.28);
+  --warning-soft: rgba(217, 119, 6, 0.11);
+  --warning-glow: rgba(217, 119, 6, 0.22);
 
   --danger: #e11d48;
-  --danger-soft: rgba(225, 29, 72, 0.11);
+  --danger-soft: rgba(225, 29, 72, 0.1);
 
-  --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.1);
-  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
+  --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.14);
 }

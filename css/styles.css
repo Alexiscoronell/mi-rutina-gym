@@ -1,5 +1,5 @@
 /* =========================================================
-   1. RESET, BASE Y ATMÓSFERA INMERSIVA
+   1. RESET, BASE Y FONDO CINEMATOGRÁFICO PARALLAX
    ========================================================= */
 *,
 *::before,
@@ -9,27 +9,54 @@
 }
 
 html,
+
+
+
 body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-app);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior-y: none;
+  background-size: cover;       /* Cubre toda la pantalla sin deformar */
+  background-position: center;  /* Centra la imagen */
+  background-repeat: no-repeat;
+  background-attachment: fixed; /* Fija el fondo al hacer scroll */
 }
 
-/* Fondo atmosférico fijo: el vidrio se desliza suavemente sobre la luz */
-body::before {
-  content: "";
+
+/* Imagen de fondo full-bleed con efecto de profundidad */
+.app-bg-wrapper {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--bg-atmosphere);
   pointer-events: none;
+  overflow: hidden;
+}
+
+.app-bg-image {
+  position: absolute;
+  top: -5%;
+  left: -5%;
+  width: 110%;
+  height: 110%;
+  background-image: url("../assets/bg-gym.jpg");
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.app-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-scrim);
+  z-index: 1;
+}
+
+.app-bg-atmosphere {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-atmosphere);
+  z-index: 2;
+  mix-blend-mode: screen;
+  opacity: 0.85;
 }
 
 button,
@@ -56,7 +83,6 @@ img {
   display: none !important;
 }
 
-/* Números tabulares en datos numéricos */
 .rest-timer-clock,
 .kpi-value,
 .progress-header,
@@ -69,7 +95,7 @@ img {
 }
 
 /* =========================================================
-   2. SHELL PRINCIPAL Y HEADER DE VIDRIO
+   2. APP SHELL Y HEADER DE CRISTAL
    ========================================================= */
 .app-shell {
   min-height: 100dvh;
@@ -87,7 +113,7 @@ img {
   backdrop-filter: var(--blur-heavy);
   -webkit-backdrop-filter: var(--blur-heavy);
   border-bottom: 1px solid var(--glass-border);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,12 +128,12 @@ img {
 }
 
 .brand-logo {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--accent-soft), rgba(56, 189, 248, 0.14));
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(245, 158, 11, 0.15));
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 12px rgba(0, 0, 0, 0.2);
   display: grid;
   place-items: center;
   font-size: var(--text-title);
@@ -117,7 +143,7 @@ img {
 .brand-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -145,8 +171,8 @@ img {
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-full);
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
@@ -159,15 +185,15 @@ img {
 
 .icon-btn:hover {
   border-color: var(--glass-border-strong);
+  background: var(--glass-bg-hover);
 }
 
 .icon-btn:active {
   transform: scale(0.92);
 }
 
-/* Píldora de estado estilo iOS */
 .sync-pill {
-  height: 40px;
+  height: 38px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-full);
   background: var(--glass-bg-subtle);
@@ -178,7 +204,6 @@ img {
   gap: var(--space-2);
   font-size: var(--text-caption);
   font-weight: 700;
-  letter-spacing: 0.01em;
   color: var(--text-primary);
   transition: transform 0.18s var(--ease-spring), border-color 0.2s var(--ease);
 }
@@ -210,7 +235,6 @@ img {
   background: var(--text-muted);
 }
 
-/* Contenedor central (8pt grid) */
 .app-main {
   width: 100%;
   max-width: var(--max-width);
@@ -220,7 +244,7 @@ img {
 }
 
 /* =========================================================
-   3. DOCK INFERIOR FLOTANTE DE VIDRIO (ESTILO iOS)
+   3. DOCK INFERIOR FLOTANTE ESTILO iOS
    ========================================================= */
 .bottom-nav {
   position: fixed;
@@ -244,12 +268,11 @@ img {
 }
 
 .nav-item {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: 4px;
   border-radius: var(--radius-md);
   color: var(--text-muted);
   transition: color 0.2s var(--ease), background 0.2s var(--ease), transform 0.16s var(--ease-spring);
@@ -262,6 +285,11 @@ img {
 .nav-item .nav-icon {
   font-size: var(--text-title);
   line-height: 1;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.nav-item:hover .nav-icon {
+  transform: translateY(-1px);
 }
 
 .nav-item .nav-label {
@@ -278,61 +306,35 @@ img {
 }
 
 /* =========================================================
-   4. LOADING Y ESTADOS VACÍOS
-   ========================================================= */
-.loading-screen,
-.empty-state {
-  text-align: center;
-  padding: var(--space-5) var(--space-3);
-  color: var(--text-secondary);
-  font-size: var(--text-body);
-}
-
-.spinner {
-  width: 32px;
-  height: 32px;
-  margin: 0 auto var(--space-3);
-  border: 3px solid var(--glass-border-strong);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-.empty-state-icon {
-  font-size: var(--text-hero);
-  margin-bottom: var(--space-2);
-}
-
-/* =========================================================
-   5. SELECTOR SEMANAL DE DÍAS (LUN - DOM)
+   4. SELECTOR SEMANAL DE DÍAS (LUN - DOM)
    ========================================================= */
 .day-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-bottom: var(--space-3);
+  padding: var(--space-1);
+  background: rgba(12, 17, 28, 0.22);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
 }
 
 .day-pill {
   position: relative;
   padding: var(--space-2) var(--space-1);
-  border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  backdrop-filter: var(--blur-glass);
-  -webkit-backdrop-filter: var(--blur-glass);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  border-radius: var(--radius-sm);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
   color: var(--text-secondary);
-  transition: transform 0.18s var(--ease-spring), background 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+  transition: transform 0.18s var(--ease-spring), background 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .day-pill:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .day-pill-short {
@@ -341,6 +343,7 @@ img {
   text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 1;
+  opacity: 0.8;
 }
 
 .day-pill-num {
@@ -360,9 +363,10 @@ img {
 
 .day-pill.active {
   background: linear-gradient(155deg, var(--accent), var(--accent-hover));
-  border-color: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
   box-shadow: 0 8px 24px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
 }
 
 .day-pill.active.is-today::after {
@@ -371,12 +375,13 @@ img {
 }
 
 .day-pill.has-done:not(.active) {
-  border-color: rgba(34, 197, 94, 0.55);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 16px rgba(34, 197, 94, 0.15);
+  background: rgba(34, 197, 94, 0.09);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: var(--radius-sm);
 }
 
 /* =========================================================
-   6. TARJETAS DE VIDRIO, HERO CON LUZ AMBIENTAL Y PROGRESO
+   5. ENCABEZADO FLOTANTE ESTILO VIDEO (JERARQUÍA MÁXIMA)
    ========================================================= */
 .card {
   position: relative;
@@ -388,32 +393,20 @@ img {
   padding: var(--space-3);
   margin-bottom: var(--space-3);
   box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-/* Tarjeta principal con jerarquía dominante y luz ambiental */
-.hero-card {
-  padding: var(--space-4) var(--space-3);
-  overflow: hidden;
+.card:hover {
+  background: var(--glass-bg-hover);
   border-color: var(--glass-border-strong);
-  box-shadow: var(--shadow-md), 0 0 40px rgba(59, 130, 246, 0.12), inset 0 1px 0 var(--glass-highlight);
 }
 
-.hero-card::before {
-  content: "";
-  position: absolute;
-  top: -48px;
-  right: -32px;
-  width: 220px;
-  height: 160px;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 72%);
-  opacity: 0.38;
-  pointer-events: none;
-  filter: blur(24px);
-}
-
-.hero-card > * {
-  position: relative;
-  z-index: 1;
+/* Hero card: floating visual layout like in the video */
+.hero-card {
+  background: rgba(12, 17, 28, 0.28);
+  border-color: var(--glass-border);
+  padding: var(--space-4) var(--space-3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 0 0 32px rgba(245, 158, 11, 0.06);
 }
 
 .hero-top {
@@ -424,21 +417,21 @@ img {
   margin-bottom: var(--space-3);
 }
 
-/* Píldora del día con punto luminoso */
+/* Píldora "Vas bien" estilo iOS */
 .day-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  border: 1px solid rgba(59, 130, 246, 0.28);
-  color: var(--accent);
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
   font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.02em;
   margin-bottom: var(--space-2);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 12px var(--warm-glow);
 }
 
 .day-badge::before {
@@ -446,26 +439,27 @@ img {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
+  background: #fbbf24;
+  box-shadow: 0 0 8px #fbbf24;
 }
 
 .hero-title {
   margin: 0;
   font-size: var(--text-hero);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.18;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: #ffffff;
 }
 
 .hero-meta {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-caption);
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-/* Barra de progreso luminosa */
+/* Barra de progreso luminosa con punto de brillo al final */
 .progress-wrap {
   margin-top: var(--space-3);
 }
@@ -481,42 +475,44 @@ img {
 }
 
 .progress-header span:last-child {
-  color: var(--text-primary);
+  color: #ffffff;
+  font-weight: 800;
 }
 
 .progress-track {
   width: 100%;
-  height: 10px;
+  height: 8px;
   border-radius: var(--radius-full);
-  background: var(--glass-bg-subtle);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   overflow: hidden;
-  padding: 1px;
+  padding: 0;
 }
 
 .progress-fill {
   position: relative;
   height: 100%;
   border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-cyan) 55%, var(--success) 100%);
-  box-shadow: 0 0 16px var(--accent-glow);
-  transition: width 0.45s var(--ease);
-  overflow: hidden;
+  background: linear-gradient(90deg, #3b82f6 0%, #10b981 60%, #fbbf24 100%);
+  box-shadow: 0 0 14px var(--accent-glow);
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Punto de brillo ambiental en el extremo activo */
+/* Punto brillante estilo video */
 .progress-fill::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  border-radius: var(--radius-full);
-  background: radial-gradient(circle at 75% 50%, #ffffff 0%, rgba(255, 255, 255, 0.45) 45%, transparent 100%);
+  top: 50%;
+  right: -2px;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px #ffffff, 0 0 18px var(--warm-glow);
 }
 
-/* Selector de energía 1-5 */
+/* Selector de energía */
 .energy-row {
   display: flex;
   align-items: center;
@@ -535,14 +531,14 @@ img {
 
 .energy-pills {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .energy-btn {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
   font-size: var(--text-caption);
   font-weight: 800;
@@ -551,17 +547,17 @@ img {
 }
 
 .energy-btn:active {
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 
 .energy-btn.active {
   background: var(--warning-soft);
   border-color: var(--warning);
-  color: var(--warning);
-  box-shadow: 0 0 16px var(--warning-glow), inset 0 1px 0 var(--glass-highlight);
+  color: var(--warm-gold);
+  box-shadow: 0 0 14px var(--warning-glow), inset 0 1px 0 var(--glass-highlight);
 }
 
-/* Bloques de Calentamiento y Cierre */
+/* Calentamiento y Cierre */
 .block-card {
   display: flex;
   align-items: center;
@@ -578,9 +574,9 @@ img {
 }
 
 .block-card.done {
-  border-color: rgba(34, 197, 94, 0.55);
-  background: linear-gradient(145deg, var(--glass-bg), var(--success-soft));
-  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.14), inset 0 1px 0 var(--glass-highlight);
+  border-color: rgba(34, 197, 94, 0.5);
+  background: linear-gradient(145deg, rgba(12, 17, 28, 0.25), var(--success-soft));
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.15), inset 0 1px 0 var(--glass-highlight);
 }
 
 .block-content {
@@ -598,11 +594,11 @@ img {
   margin: 0;
   font-size: var(--text-caption);
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 /* =========================================================
-   7. TARJETAS DE EJERCICIO (JERARQUÍA CLARA)
+   6. TARJETAS DE EJERCICIO (ORDEN Y DISEÑO DE CRISTAL)
    ========================================================= */
 .section-heading {
   display: flex;
@@ -637,11 +633,19 @@ img {
   padding: var(--space-3);
   box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
   transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease), transform 0.2s var(--ease);
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* Animación stagger inyectada por uiEffects.js */
+.exercise-card.stagger-in {
+  animation: exerciseFadeIn 0.4s var(--ease) forwards;
 }
 
 .exercise-card.completed {
   border-color: rgba(34, 197, 94, 0.55);
-  background: linear-gradient(160deg, var(--glass-bg) 35%, var(--success-soft) 100%);
+  background: linear-gradient(160deg, rgba(12, 17, 28, 0.25) 30%, var(--success-soft) 100%);
   box-shadow: 0 10px 28px rgba(34, 197, 94, 0.16), inset 0 1px 0 var(--glass-highlight);
 }
 
@@ -652,10 +656,10 @@ img {
 }
 
 .exercise-order {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
   color: var(--text-secondary);
   font-size: var(--text-caption);
@@ -663,7 +667,6 @@ img {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 
 .exercise-card.completed .exercise-order {
@@ -679,7 +682,7 @@ img {
 }
 
 .exercise-name {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-1);
   font-size: var(--text-title);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -689,7 +692,7 @@ img {
 .exercise-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-bottom: var(--space-2);
 }
 
@@ -697,20 +700,19 @@ img {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  padding: 3px var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border);
   color: var(--text-secondary);
   font-size: var(--text-caption);
   font-weight: 600;
-  line-height: 1.2;
 }
 
 .badge.accent {
   background: var(--accent-soft);
-  border-color: rgba(59, 130, 246, 0.28);
-  color: var(--accent);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: var(--accent-cyan);
   font-weight: 700;
 }
 
@@ -718,13 +720,12 @@ img {
   background: var(--success-soft);
   border-color: rgba(34, 197, 94, 0.3);
   color: var(--success);
-  font-weight: 700;
 }
 
 .badge.warning {
   background: var(--warning-soft);
   border-color: rgba(245, 158, 11, 0.3);
-  color: var(--warning);
+  color: var(--warm-amber);
   font-weight: 700;
 }
 
@@ -732,7 +733,7 @@ img {
   margin: var(--space-2) 0 0;
   font-size: var(--text-caption);
   color: var(--text-secondary);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.04);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   border-left: 3px solid var(--accent);
@@ -744,7 +745,7 @@ img {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--success-soft);
-  border: 1px solid rgba(34, 197, 94, 0.28);
+  border: 1px solid rgba(34, 197, 94, 0.3);
   color: var(--success);
   font-size: var(--text-caption);
   font-weight: 700;
@@ -754,13 +755,13 @@ img {
   gap: var(--space-2);
 }
 
-/* Botón Check grande (48x48px = 8pt x 6) para el pulgar */
+/* Botón Check elástico (48x48px) */
 .check-btn {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg-subtle);
-  border: 2px solid var(--glass-border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--glass-border-strong);
   box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-muted);
   display: grid;
@@ -768,7 +769,7 @@ img {
   font-size: var(--text-title);
   font-weight: 800;
   flex-shrink: 0;
-  transition: transform 0.2s var(--ease-spring), background 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+  transition: transform 0.2s var(--ease-spring), background 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
 .check-btn:active {
@@ -780,20 +781,20 @@ img {
   border-color: rgba(255, 255, 255, 0.35);
   color: #ffffff;
   box-shadow: 0 8px 20px var(--success-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  animation: popCheck 0.28s var(--ease-spring);
+  animation: popCheck 0.32s var(--ease-spring);
 }
 
 .exercise-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
 
 /* =========================================================
-   8. BOTONES REUTILIZABLES (MÚLTIPLOS DE 8px)
+   7. BOTONES REUTILIZABLES (8pt GRID)
    ========================================================= */
 .btn {
   display: inline-flex;
@@ -805,7 +806,6 @@ img {
   border-radius: var(--radius-md);
   font-size: var(--text-body);
   font-weight: 700;
-  letter-spacing: -0.01em;
   transition: transform 0.16s var(--ease-spring), background 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
@@ -831,32 +831,24 @@ img {
   box-shadow: 0 6px 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-.btn-primary:hover {
-  filter: brightness(1.06);
-}
-
 .btn-secondary {
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-primary);
-}
-
-.btn-secondary:hover {
-  border-color: var(--glass-border-strong);
 }
 
 .btn-success {
   background: linear-gradient(155deg, var(--success), #16a34a);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 6px 20px var(--success-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 6px 20px var(--success-glow);
 }
 
 .btn-danger {
   background: var(--danger-soft);
   color: var(--danger);
-  border: 1px solid rgba(244, 63, 94, 0.32);
+  border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
 .btn-ghost {
@@ -866,18 +858,18 @@ img {
 
 .btn-ghost:hover {
   color: var(--text-primary);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 /* =========================================================
-   9. VISOR DE GIF EN MOVIMIENTO Y FALLBACK
+   8. VISOR DE GIF EN MOVIMIENTO
    ========================================================= */
 .gif-viewer-box {
   width: 100%;
-  min-height: 224px;
+  min-height: 230px;
   max-height: 360px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg-subtle);
+  background: rgba(12, 17, 28, 0.35);
   border: 1px solid var(--glass-border);
   overflow: hidden;
   display: grid;
@@ -887,38 +879,12 @@ img {
 
 .gif-viewer-box img {
   width: 100%;
-  max-height: 344px;
+  max-height: 340px;
   object-fit: contain;
 }
 
-.gif-fallback {
-  padding: var(--space-4) var(--space-3);
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: var(--text-body);
-}
-
-.gif-fallback-anim {
-  font-size: var(--text-hero);
-  margin-bottom: var(--space-2);
-  display: inline-block;
-  animation: bounceGym 1.4s ease-in-out infinite;
-}
-
-.gif-fallback code {
-  display: inline-block;
-  margin-top: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  color: var(--accent);
-  word-break: break-all;
-}
-
 /* =========================================================
-   10. CRONÓMETRO DE DESCANSO FLOTANTE (VIDRIO + GLOW)
+   9. CRONÓMETRO DE DESCANSO FLOTANTE (VIDRIO + GLOW)
    ========================================================= */
 .rest-timer-bar {
   position: fixed;
@@ -952,7 +918,7 @@ img {
   font-size: var(--text-caption);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--accent-cyan);
   font-weight: 800;
   line-height: 1.1;
 }
@@ -972,7 +938,7 @@ img {
   font-size: var(--text-hero);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
+  color: #ffffff;
   min-width: 72px;
   text-align: center;
 }
@@ -987,7 +953,7 @@ img {
   height: 32px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border);
   font-size: var(--text-caption);
   font-weight: 700;
@@ -1012,20 +978,20 @@ img {
 }
 
 /* =========================================================
-   11. MODALES / POPUPS DE VIDRIO (BOTTOM SHEET iOS)
+   10. MODALES / POPUPS (BOTTOM SHEET iOS)
    ========================================================= */
 .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
   background: var(--bg-overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 0;
-  animation: fadeIn 0.2s var(--ease);
+  animation: fadeIn 0.22s var(--ease);
 }
 
 .modal-sheet {
@@ -1042,7 +1008,7 @@ img {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: slideUp 0.26s var(--ease);
+  animation: slideUp 0.28s var(--ease-spring);
 }
 
 .modal-header {
@@ -1079,7 +1045,7 @@ img {
 }
 
 /* =========================================================
-   12. FORMULARIOS
+   11. FORMULARIOS
    ========================================================= */
 .form-group {
   margin-bottom: var(--space-3);
@@ -1106,7 +1072,7 @@ img {
   padding: var(--space-2) var(--space-3);
   min-height: 40px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border-strong);
   color: var(--text-primary);
   font-size: var(--text-body);
@@ -1126,23 +1092,6 @@ img {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.form-input:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.form-textarea {
-  min-height: 80px;
-  padding-top: var(--space-2);
-  resize: vertical;
-}
-
-.form-hint {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-caption);
-  color: var(--text-muted);
-}
-
 .checkbox-row {
   display: flex;
   align-items: center;
@@ -1150,7 +1099,7 @@ img {
   padding: var(--space-2) var(--space-3);
   min-height: 40px;
   border-radius: var(--radius-md);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
   font-size: var(--text-body);
   font-weight: 600;
@@ -1174,7 +1123,7 @@ img {
 }
 
 /* =========================================================
-   13. EDITOR DE RUTINAS
+   12. EDITOR DE RUTINAS
    ========================================================= */
 .editor-item {
   background: var(--glass-bg);
@@ -1200,21 +1149,11 @@ img {
   width: 32px;
   height: 28px;
   border-radius: var(--radius-sm);
-  background: var(--glass-bg-subtle);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--glass-border);
   font-size: var(--text-caption);
   display: grid;
   place-items: center;
-  transition: transform 0.14s var(--ease-spring), border-color 0.18s var(--ease);
-}
-
-.reorder-btn:active:not(:disabled) {
-  transform: scale(0.9);
-}
-
-.reorder-btn:disabled {
-  opacity: 0.28;
-  cursor: not-allowed;
 }
 
 .editor-item-info {
@@ -1241,7 +1180,7 @@ img {
 }
 
 /* =========================================================
-   14. ESTADÍSTICAS E HISTORIAL
+   13. ESTADÍSTICAS E HISTORIAL
    ========================================================= */
 .kpi-grid {
   display: grid;
@@ -1267,8 +1206,7 @@ img {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  color: var(--accent);
-  text-shadow: 0 0 20px var(--accent-soft);
+  color: var(--accent-cyan);
 }
 
 .kpi-label {
@@ -1311,7 +1249,7 @@ img {
 .history-date {
   font-size: var(--text-caption);
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-cyan);
   text-transform: capitalize;
 }
 
@@ -1341,7 +1279,7 @@ img {
 }
 
 /* =========================================================
-   15. AJUSTES
+   14. AJUSTES
    ========================================================= */
 .settings-row {
   display: flex;
@@ -1366,7 +1304,20 @@ img {
   margin: 0;
   font-size: var(--text-caption);
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+/* =========================================================
+   15. EFECTO PARTÍCULAS / CELEBRACIÓN
+   ========================================================= */
+.ui-particle {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 150;
+  animation: explodeParticle 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
 }
 
 /* =========================================================
@@ -1389,7 +1340,7 @@ img {
   background: var(--glass-bg-strong);
   backdrop-filter: var(--blur-heavy);
   -webkit-backdrop-filter: var(--blur-heavy);
-  color: var(--text-primary);
+  color: #ffffff;
   border: 1px solid var(--glass-border-strong);
   border-left: 4px solid var(--accent);
   padding: var(--space-2) var(--space-3);
@@ -1438,17 +1389,18 @@ img {
   100% { transform: scale(1); }
 }
 
-@keyframes bounceGym {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-8px) scale(1.06); }
+@keyframes exerciseFadeIn {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
-/* Reducción de movimiento para accesibilidad */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+@keyframes explodeParticle {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0);
+    opacity: 0;
   }
 }

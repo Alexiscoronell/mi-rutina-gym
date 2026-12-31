@@ -3,6 +3,7 @@
 // MODALES, TOASTS Y CRONÓMETRO DE DESCANSO)
 // =========================================================
 
+import { initUIEffects, applyStaggerToCards } from "./uiEffects.js";
 import {
   isFirebaseConfigured,
   subscribeAuth,
@@ -72,7 +73,7 @@ export function applyTheme(theme) {
     themeIconEl.textContent = safeTheme === "dark" ? "☀️" : "🌙";
   }
   if (metaThemeColor) {
-    metaThemeColor.setAttribute("content", safeTheme === "dark" ? "#0f1115" : "#f3f5f9");
+    metaThemeColor.setAttribute("content", safeTheme === "dark" ? "#06080d" : "#e2e8f0");
   }
 }
 
@@ -320,6 +321,7 @@ async function renderCurrentView() {
   try {
     if (state.currentView === "today") {
       await renderTodayView(mainEl, appContext);
+      applyStaggerToCards();
       return;
     }
 
@@ -363,6 +365,9 @@ async function renderCurrentView() {
 function init() {
   applyTheme(getTheme());
   updateHeaderDate();
+
+  // Inicializar efectos visuales, fondo parallax y partículas
+  initUIEffects();
 
   // Navegación inferior
   navButtons.forEach((btn) => {
